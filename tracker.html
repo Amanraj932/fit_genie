@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitGeni Fitness Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-pink-400 to-indigo-500 min-h-screen text-gray-900">
+  <header class="bg-white shadow sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <img src="https://via.placeholder.com/40" class="rounded-full" alt="logo">
+        <span class="font-bold text-lg">FitGeni</span>
+      </a>
+      <nav class="flex gap-4">
+        <a href="#tracker" class="hover:text-pink-600">Fitness Tracker</a>
+        <a href="#history" class="hover:text-pink-600">History</a>
+        <a href="#about" class="hover:text-pink-600">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-6">
+    <!-- HERO -->
+    <section class="text-center py-10">
+      <h1 class="text-4xl font-extrabold text-white">Daily Fitness Tracker</h1>
+      <p class="mt-3 text-lg text-white/90">Log your meals and workouts to track calories and balance over time.</p>
+    </section>
+
+    <!-- INPUT FORM -->
+    <section id="tracker" class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-2xl font-semibold mb-4">Add Today's Log</h2>
+      <form id="trackerForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block mb-1 font-medium">Date</label>
+          <input type="date" id="logDate" required class="w-full border rounded px-3 py-2" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block mb-1 font-medium">Food Eaten (with calories)</label>
+          <textarea id="foodInput" rows="3" placeholder="e.g. Oats (200 cal), Chicken (300 cal)" class="w-full border rounded px-3 py-2"></textarea>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block mb-1 font-medium">Workout Done (with minutes/calories burned)</label>
+          <textarea id="workoutInput" rows="3" placeholder="e.g. Cycling 30 mins (250 cal)" class="w-full border rounded px-3 py-2"></textarea>
+        </div>
+        <div class="md:col-span-2 flex justify-end">
+          <button type="submit" class="px-6 py-2 bg-pink-600 text-white rounded-lg shadow">Add Log</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- RESULT -->
+    <section id="trackerResult" class="hidden mt-8 bg-white rounded-2xl shadow p-6">
+      <h2 class="text-2xl font-semibold mb-4">Today's Summary</h2>
+      <div id="trackerOutput" class="space-y-3 text-gray-700"></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="history" class="hidden mt-8 bg-white rounded-2xl shadow p-6">
+      <h2 class="text-2xl font-semibold mb-4">Your Log History</h2>
+      <ul id="historyList" class="list-disc pl-6 space-y-2 text-gray-700"></ul>
+    </section>
+  </main>
+
+  <footer class="bg-white mt-10 p-6 text-center text-sm text-gray-600">
+    © 2025 FitGeni — Smart Fitness for Everyone
+  </footer>
+
+  <script>
+    const trackerForm = document.getElementById('trackerForm');
+    const trackerResultSection = document.getElementById('trackerResult');
+    const trackerOutput = document.getElementById('trackerOutput');
+    const historySection = document.getElementById('history');
+    const historyList = document.getElementById('historyList');
+
+    let logs = [];
+
+    trackerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const date = document.getElementById('logDate').value;
+      const food = document.getElementById('foodInput').value.trim();
+      const workout = document.getElementById('workoutInput').value.trim();
+
+      let foodCalories = 0;
+      let workoutCalories = 0;
+
+      const foodMatches = food.match(/(\d+)\s*cal/gi);
+      if (foodMatches) {
+        foodCalories = foodMatches.map(val => parseInt(val)).reduce((a, b) => a + b, 0);
+      }
+
+      const workoutMatches = workout.match(/(\d+)\s*cal/gi);
+      if (workoutMatches) {
+        workoutCalories = workoutMatches.map(val => parseInt(val)).reduce((a, b) => a + b, 0);
+      }
+
+      const netCalories = foodCalories - workoutCalories;
+
+      const log = { date, food, foodCalories, workout, workoutCalories, netCalories };
+      logs.push(log);
+
+      // Show today's summary
+      trackerOutput.innerHTML = `
+        <p><strong>Date:</strong> ${date}</p>
+        <p><strong>Food Logged:</strong> ${food || 'No data provided'} </p>
+        <p><strong>Total Food Calories:</strong> ${foodCalories} cal</p>
+        <p><strong>Workout Logged:</strong> ${workout || 'No data provided'} </p>
+        <p><strong>Total Workout Calories Burned:</strong> ${workoutCalories} cal</p>
+        <p class="font-bold ${netCalories > 0 ? 'text-red-600' : 'text-green-600'}">
+          Net Calories: ${netCalories} cal (${netCalories > 0 ? 'Surplus' : 'Deficit'})
+        </p>`;
+
+      trackerResultSection.classList.remove('hidden');
+
+      // Update history
+      historyList.innerHTML = logs.map(l => `
+        <li>
+          <strong>${l.date}</strong>: Food ${l.foodCalories} cal, Workout ${l.workoutCalories} cal, 
+          Net: <span class="${l.netCalories > 0 ? 'text-red-600' : 'text-green-600'}">${l.netCalories} cal</span>
+        </li>`).join('');
+      historySection.classList.remove('hidden');
+
+      // Reset form
+      trackerForm.reset();
+    });
+  </script>
+</body>
+</html>

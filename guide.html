@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitGeni Nutrition Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-green-400 to-blue-400 min-h-screen text-gray-900">
+  <header class="bg-white shadow sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <img src="https://via.placeholder.com/40" class="rounded-full" alt="logo">
+        <span class="font-bold text-lg">FitGeni</span>
+      </a>
+      <nav class="flex gap-4">
+        <a href="#nutrition" class="hover:text-green-600">Nutrition Guide</a>
+        <a href="#about" class="hover:text-green-600">About</a>
+        <a href="#contact" class="hover:text-green-600">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-6">
+    <!-- HERO -->
+    <section class="text-center py-10">
+      <h1 class="text-4xl font-extrabold text-white">Smart Nutrition Guide</h1>
+      <p class="mt-3 text-lg text-white/90">Personalized nutrition advice based on your details and food preferences.</p>
+    </section>
+
+    <!-- INPUT FORM -->
+    <section id="nutrition" class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-2xl font-semibold mb-4">Enter Your Details</h2>
+      <form id="nutritionForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block mb-1 font-medium">First Name</label>
+          <input type="text" id="nutriName" required class="w-full border rounded px-3 py-2" />
+        </div>
+        <div>
+          <label class="block mb-1 font-medium">Age</label>
+          <input type="number" id="nutriAge" required class="w-full border rounded px-3 py-2" />
+        </div>
+        <div>
+          <label class="block mb-1 font-medium">Gender</label>
+          <select id="nutriGender" required class="w-full border rounded px-3 py-2">
+            <option value="">Select</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block mb-1 font-medium">Food Allergies / Foods to Avoid</label>
+          <input type="text" id="nutriAllergy" placeholder="e.g. peanuts, dairy, gluten" class="w-full border rounded px-3 py-2" />
+        </div>
+        <div class="md:col-span-2 flex justify-end">
+          <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-lg shadow">Generate Guide</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- RESULT -->
+    <section id="nutriResult" class="hidden mt-8 bg-white rounded-2xl shadow p-6">
+      <h2 class="text-2xl font-semibold mb-4">Your Personalized Nutrition Guide</h2>
+      <div id="nutriOutput" class="space-y-3 text-gray-700"></div>
+    </section>
+  </main>
+
+  <footer class="bg-white mt-10 p-6 text-center text-sm text-gray-600">
+    © 2025 FitGeni — Smart Fitness for Everyone
+  </footer>
+
+  <script>
+    const nutritionForm = document.getElementById('nutritionForm');
+    const nutriResultSection = document.getElementById('nutriResult');
+    const nutriOutput = document.getElementById('nutriOutput');
+
+    nutritionForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('nutriName').value.trim();
+      const age = parseInt(document.getElementById('nutriAge').value);
+      const gender = document.getElementById('nutriGender').value;
+      const allergy = document.getElementById('nutriAllergy').value.trim();
+
+      let guide = [];
+
+      if (age < 18) {
+        guide.push("High protein snacks like eggs, milk, and nuts (if not allergic)");
+        guide.push("Plenty of fruits and vegetables for growth");
+      } else if (age <= 40) {
+        guide.push("Balanced diet with lean proteins, whole grains, and healthy fats");
+        guide.push("Hydration and micronutrient-rich foods");
+      } else {
+        guide.push("Easily digestible foods, high fiber, and low sodium");
+        guide.push("Calcium and vitamin D rich foods for bone health");
+      }
+
+      if (gender === "male") {
+        guide.push("Higher protein intake to maintain muscle mass");
+      } else if (gender === "female") {
+        guide.push("Iron and calcium rich foods for overall health");
+      } else {
+        guide.push("Balanced nutrients with emphasis on whole foods");
+      }
+
+      if (allergy) {
+        guide.push(`Avoid these foods due to your preference/allergy: ${allergy}`);
+      }
+
+      nutriOutput.innerHTML = `<p><strong>Hello ${name}!</strong> Based on your details, here’s your nutrition guide:</p><ul class="list-disc pl-6">${guide.map(item => `<li>${item}</li>`).join('')}</ul>`;
+      nutriResultSection.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

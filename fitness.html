@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StepWise</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-indigo-500 to-blue-500 min-h-screen text-black">
+
+  <!-- Main Hero Content Section -->
+  <section class="text-center text-white py-20 px-4">
+    <h1 class="text-4xl md:text-5xl font-extrabold mb-6 drop-shadow">
+      Student Innovation in Fitness & Sports
+    </h1>
+    <p class="text-lg md:text-xl mb-4">
+      Empowering students to create innovative solutions for a healthier tomorrow
+    </p>
+    <p class="text-md md:text-lg font-bold">
+    </p>
+  </section>
+
+  
+  <!-- Sticky Nav -->
+  <nav class="fixed top-0 left-0 w-full backdrop-blur-md bg-blue-200/70 shadow-md px-6 py-4 flex items-center justify-between">
+  <div class="flex items-center gap-2 font-bold text-xl">
+    <img src="/mnt/data/63f052d1-3dc5-4d35-ac0b-57253c7981d1.png" alt="StepWise Logo" class="w-6 h-6" />
+    StepWise
+  </div>
+  <ul class="flex gap-8 text-black font-semibold items-end">
+    <li>
+      <a href="#" class="relative px-3 py-1 rounded-md transition-colors duration-300 hover:bg-blue-400 hover:text-white">
+        Features
+      </a>
+    </li>
+    <li>
+      <a href="#tooll" class="relative px-3 py-1 rounded-md transition-colors duration-300 hover:bg-blue-400 hover:text-white">
+        Tools
+      </a>
+    </li>
+    <li>
+      <a href="#ino" class="relative px-3 py-1 rounded-md transition-colors duration-300 hover:bg-blue-400 hover:text-white">
+        Innovations
+      </a>
+    </li>
+    <li>
+      <a href="#" class="relative px-3 py-1 rounded-md transition-colors duration-300 hover:bg-blue-400 hover:text-white">
+        About Us
+      </a>
+    </li>
+  </ul>
+</nav>
+</nav>
+
+<!-- QR Scanner Section -->
+<section class="mt-20 px-6">
+  <h2 class="text-2xl font-bold text-white mb-4 text-center">📷 Scan QR Code</h2>
+  <div id="qr-reader" class="mx-auto w-full max-w-md bg-white rounded-xl shadow-lg p-4"></div>
+  <div id="qr-result" class="text-center text-lg font-semibold text-yellow-200 mt-4"></div>
+</section>
+
+<!-- QR Scanner Script -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script>
+  function onScanSuccess(decodedText) {
+    document.getElementById("qr-result").innerText = "Scanned Result: " + decodedText;
+  }
+
+  function onScanError(errorMessage) {
+    console.warn("QR Scan Error:", errorMessage);
+  }
+
+  const qrCodeScanner = new Html5QrcodeScanner(
+    "qr-reader",
+    { fps: 10, qrbox: 250 }
+  );
+  qrCodeScanner.render(onScanSuccess, onScanError);
+</script>
+<!-- Nutrition Totals Section -->
+<section class="mt-10 px-6 text-white text-center">
+  <h2 class="text-2xl font-bold mb-4">🍎 Nutrition Tracker</h2>
+  <div class="bg-white text-gray-800 rounded-xl shadow-lg p-6 max-w-md mx-auto">
+    <p class="text-lg font-semibold">Total Calories: <span id="totalCaloriesIntake">0</span> kcal</p>
+    <p class="text-lg font-semibold">Total Protein: <span id="totalProtein">0</span> g</p>
+  </div>
+</section>
+
+<!-- QR Scanner Script -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script>
+  let totalCalories = 0;
+  let totalProtein = 0;
+
+  function onScanSuccess(decodedText) {
+    // Expect format: Name,Calories,Protein
+    const parts = decodedText.split(",");
+    if (parts.length === 3) {
+      const food = parts[0];
+      const calories = parseFloat(parts[1]) || 0;
+      const protein = parseFloat(parts[2]) || 0;
+
+      totalCalories += calories;
+      totalProtein += protein;
+
+      document.getElementById("qr-result").innerText = 
+        `Scanned: ${food} (+${calories} kcal, +${protein} g protein)`;
+
+      document.getElementById("totalCaloriesIntake").innerText = totalCalories;
+      document.getElementById("totalProtein").innerText = totalProtein;
+    } else {
+      document.getElementById("qr-result").innerText = 
+        "Invalid QR format. Use: Food,Calories,Protein";
+    }
+  }
+
+  function onScanError(errorMessage) {
+    console.warn("QR Scan Error:", errorMessage);
+  }
+
+    "qr-reader",
+    { fps: 10, qrbox: 250 }
+  
+  qrCodeScanner.render(onScanSuccess, onScanError);
+</script>
+<!-- Chatbot Widget -->
+<div id="chatbot" class="fixed bottom-6 right-6 z-50">
+  <!-- Chat Toggle Button -->
+  <button id="chatbotToggle" class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-3 rounded-full shadow-lg hover:scale-110 transition">
+    💬
+  </button>
+
+  <!-- Chat Window -->
+  <div id="chatWindow" class="hidden w-80 h-96 bg-white rounded-xl shadow-xl flex flex-col overflow-hidden animate__animated animate__fadeInUp">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-4 py-2 font-bold flex justify-between items-center">
+      FitBot
+      <button id="closeChat" class="text-white font-bold hover:text-gray-200">×</button>
+    </div>
+
+    <!-- Messages -->
+    <div id="chatMessages" class="flex-1 p-4 overflow-y-auto text-sm space-y-3 bg-gray-50">
+      <div class="bg-gray-200 p-2 rounded-lg w-fit">👋 Hi! I’m FitBot. Ask me about workouts, nutrition, hydration, or tips.</div>
+    </div>
+
+    <!-- Input -->
+    <div class="p-2 border-t flex bg-white">
+      <input id="chatInput" type="text" placeholder="Type a message..." class="flex-1 p-2 border rounded-lg text-sm focus:outline-none" />
+      <button id="sendBtn" class="ml-2 px-4 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- Chatbot Script -->
+<script>
+  const chatbotToggle = document.getElementById("chatbotToggle");
+  const chatWindow = document.getElementById("chatWindow");
+  const closeChat = document.getElementById("closeChat");
+  const sendBtn = document.getElementById("sendBtn");
+  const chatInput = document.getElementById("chatInput");
+  const chatMessages = document.getElementById("chatMessages");
+
+  const botReplies = {
+    workout: "💪 Try a 30-minute session: 15 min cardio + 15 min strength training!",
+    protein: "🍗 Good protein sources: chicken, eggs, beans, tofu, lentils.",
+    carbs: "🍞 Healthy carbs: brown rice, oats, sweet potatoes, quinoa.",
+    hydration: "💧 Drink at least 2–3 liters of water daily, more if you exercise.",
+    motivation: "🔥 Remember: consistency beats intensity. Keep going!",
+    hello: "👋 Hello! How can I help you with your fitness today?",
+    hi: "👋 Hi there! Ask me about workouts, nutrition, or motivation.",
+  };
+
+  // Toggle chat window
+  chatbotToggle.addEventListener("click", () => {
+    chatWindow.classList.toggle("hidden");
+  });
+  closeChat.addEventListener("click", () => {
+    chatWindow.classList.add("hidden");
+  });
+
+  // Add message to chat
+  function addMessage(text, sender = "bot") {
+    const msg = document.createElement("div");
+    msg.className = sender === "user"
+      ? "bg-blue-100 p-2 rounded-lg ml-auto text-right w-fit"
+      : "bg-gray-200 p-2 rounded-lg w-fit";
+
+    msg.textContent = text;
+    chatMessages.appendChild(msg);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // Bot reply with typing delay
+  function botReply(userMsg) {
+    const lowerMsg = userMsg.toLowerCase();
+    let reply = "🤔 I’m not sure about that. Try asking about workouts, nutrition, hydration, or motivation.";
+
+    for (let key in botReplies) {
+      if (lowerMsg.includes(key)) {
+        reply = botReplies[key];
+        break;
+      }
+    }
+
+    setTimeout(() => addMessage(reply, "bot"), 800); // typing delay
+  }
+
+  // Handle sending messages
+  function sendMessage() {
+    const msg = chatInput.value.trim();
+    if (msg === "") return;
+
+    addMessage(msg, "user");
+    botReply(msg);
+    chatInput.value = "";
+  }
+
+  sendBtn.addEventListener("click", sendMessage);
+  chatInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") sendMessage();
+  });
+</script>
+<!-- Input with Upload -->
+<div class="p-2 border-t flex bg-white items-center gap-2">
+  <input id="chatInput" type="text" placeholder="Type a message..." class="flex-1 p-2 border rounded-lg text-sm focus:outline-none" />
+  <input type="file" id="imageInput" accept="image/*" class="hidden" />
+  <button id="uploadBtn" class="px-3 py-2 bg-green-500 text-white rounded-lg text-sm hover:bg-green-600">📷</button>
+  <button id="sendBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">Send</button>
+</div>
+<script>
+  const imageInput = document.getElementById("imageInput");
+  const uploadBtn = document.getElementById("uploadBtn");
+
+  uploadBtn.addEventListener("click", () => {
+    imageInput.click();
+  });
+
+  imageInput.addEventListener("change", () => {
+    const file = imageInput.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      // Show user image in chat
+      const img = document.createElement("img");
+      img.src = e.target.result;
+      img.className = "max-w-[150px] rounded-lg border";
+
+      const msg = document.createElement("div");
+      msg.className = "ml-auto text-right";
+      msg.appendChild(img);
+      chatMessages.appendChild(msg);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      // Mock calorie detection
+      let reply = "🤔 I couldn’t detect calories from this image.";
+      if (file.name.toLowerCase().includes("apple")) {
+        reply = "🍎 Detected Apple → ~95 kcal, ~0.5g protein, ~25g carbs.";
+      } else if (file.name.toLowerCase().includes("banana")) {
+        reply = "🍌 Detected Banana → ~105 kcal, ~1.3g protein, ~27g carbs.";
+      } else if (file.name.toLowerCase().includes("bread")) {
+        reply = "🍞 Detected Bread Slice → ~80 kcal, ~3g protein, ~15g carbs.";
+      }
+
+      setTimeout(() => addMessage(reply, "bot"), 800);
+    };
+    reader.readAsDataURL(file);
+  });
+</script>
+
+
+
+
+
+
+
+
+<!-- Features Section -->
+<!-- Features Section -->
+<!-- Alpine.js for modal interactivity -->
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+<!-- Features Section with Clickable Cards -->
+<section x-data="{ open: false, selectedCard: null }" class="bg-white rounded-3xl max-w-7xl mx-auto my-16 px-6 py-12 shadow-md">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+    <!-- Card 1 -->
+    <div onclick="window.location.href='planner.html'" class="cursor-pointer bg-gradient-to-br from-pink-400 to-red-400 text-white p-6 rounded-2xl text-center shadow hover:scale-105 transition">
+      <div class="text-3xl mb-2">🎯</div>
+      <h3 class="text-xl font-bold mb-2">Smart Workout Planner</h3>
+      <p>AI-powered personalized workout routines based on your fitness level and goals</p>
+    </div>
+
+
+    <!-- Card 2 -->
+    <div @click="open = true; selectedCard = 'tracker'" class="cursor-pointer bg-gradient-to-br from-teal-400 to-green-400 text-white p-6 rounded-2xl text-center shadow hover:scale-105 transition">
+      <div class="text-3xl mb-2">📊</div>
+      <h3 class="text-xl font-bold mb-2">Fitness Tracker</h3>
+      <p>Track your progress with interactive charts and achievement badges</p>
+    </div>
+
+    <!-- Card 3 -->
+    <div @click="open = true; selectedCard = 'nutrition'" class="cursor-pointer bg-gradient-to-br from-green-400 to-yellow-400 text-white p-6 rounded-2xl text-center shadow hover:scale-105 transition">
+      <div class="text-3xl mb-2">🥗</div>
+      <h3 class="text-xl font-bold mb-2">Nutrition Guide</h3>
+      <p>Smart meal planning and calorie tracking for optimal performance</p>
+    </div>
+
+    <!-- Card 4 -->
+    <div @click="open = true; selectedCard = 'community'" class="cursor-pointer bg-gradient-to-br from-pink-400 to-purple-400 text-white p-6 rounded-2xl text-center shadow hover:scale-105 transition">
+      <div class="text-3xl mb-2">🤝</div>
+      <h3 class="text-xl font-bold mb-2">Community Hub</h3>
+      <p>Connect with fellow fitness enthusiasts and share your journey</p>
+    </div>
+
+  </div>
+
+  <!-- Modal -->
+  <div x-show="open" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50" x-transition>
+    <div class="max-w-md w-full mx-4 rounded-2xl p-6 text-white shadow-lg relative"
+         :class="{
+           'bg-gradient-to-br from-pink-400 to-red-400': selectedCard === 'workout',
+           'bg-gradient-to-br from-teal-400 to-green-400': selectedCard === 'tracker',
+           'bg-gradient-to-br from-green-400 to-yellow-400': selectedCard === 'nutrition',
+           'bg-gradient-to-br from-pink-400 to-purple-400': selectedCard === 'community'
+         }">
+         
+      <!-- Close Button -->
+      <button @click="open = false" class="absolute top-3 right-4 text-white text-2xl font-bold hover:text-gray-200">&times;</button>
+
+      <!-- Modal Content -->
+      <template x-if="selectedCard === 'workout'">
+        <div>
+          <h2 class="text-2xl font-bold mb-4">Smart Workout Planner Tips</h2>
+          <ul class="list-disc list-inside space-y-2">
+            <li>Start with dynamic warm-ups</li>
+            <li>Mix cardio with strength training</li>
+            <li>Track your reps and sets</li>
+            <li>Gradually increase intensity</li>
+          </ul>
+        </div>
+      </template>
+
+      <template x-if="selectedCard === 'tracker'">
+        <div>
+          <h2 class="text-2xl font-bold mb-4">Fitness Tracker Tips</h2>
+          <ul class="list-disc list-inside space-y-2">
+            <li>Set daily step goals</li>
+            <li>Use heart rate zones effectively</li>
+            <li>Track water intake</li>
+            <li>Review weekly summaries</li>
+          </ul>
+        </div>
+      </template>
+
+      <template x-if="selectedCard === 'nutrition'">
+        <div>
+          <h2 class="text-2xl font-bold mb-4">Nutrition Guide Tips</h2>
+          <ul class="list-disc list-inside space-y-2">
+            <li>Eat balanced meals with protein, carbs, and fats</li>
+            <li>Stay hydrated throughout the day</li>
+            <li>Use portion control</li>
+            <li>Plan meals ahead to avoid impulse eating</li>
+          </ul>
+        </div>
+      </template>
+
+      <template x-if="selectedCard === 'community'">
+        <div>
+          <h2 class="text-2xl font-bold mb-4">Community Hub Tips</h2>
+          <ul class="list-disc list-inside space-y-2">
+            <li>Join fitness challenges</li>
+            <li>Share your progress to stay accountable</li>
+            <li>Encourage others with positivity</li>
+            <li>Ask questions and exchange tips</li>
+          </ul>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Fitness Tools Section -->
+<!-- Interactive Fitness Tools Section -->
+<section  id ="tooll"class="max-w-7xl mx-auto mt-16 bg-white bg-opacity-30 backdrop-blur-md rounded-xl shadow-lg p-8">
+  <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">
+    Interactive Fitness Tools
+  </h2>
+
+  <!-- Generator Card -->
+  <div class="bg-gradient-to-r from-cyan-100 via-gray-100 to-pink-100 p-6 rounded-2xl shadow">
+    <div class="mb-4 flex items-center space-x-2 text-xl font-semibold text-gray-800">
+      <span class="text-2xl">🎯</span>
+      <span>Personalized Workout Generator</span>
+    </div>
+
+    <!-- Form -->
+    <form id="workoutForm" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Fitness Level</label>
+        <select id="fitnessLevel" class="w-full p-2 border border-gray-300 rounded-lg">
+          <option>Beginner</option>
+          <option>Intermediate</option>
+          <option>Advanced</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Workout Type</label>
+        <select id="workoutType" class="w-full p-2 border border-gray-300 rounded-lg">
+          <option>Cardio</option>
+          <option>Strength Training</option>
+          <option>Flexibility</option>
+          <option>Mixed</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Duration (minutes)</label>
+        <input id="duration" type="number" value="30" class="w-full p-2 border border-gray-300 rounded-lg" />
+      </div>
+    </form>
+
+    <div class="mt-6">
+      <button onclick="generateWorkout()" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-2 rounded-full font-semibold hover:scale-105 transition">
+        Generate My Workout
+      </button>
+    </div>
+  </div>
+
+  <!-- Result Display -->
+  <div id="workoutResult" class="hidden mt-10 bg-white rounded-2xl p-6 shadow-md">
+    <div class="flex items-center mb-4 text-lg font-semibold text-gray-800">
+      <span class="mr-2">🎯</span>
+      <span id="workoutTitle">Your Workout</span>
+    </div>
+
+    <div class="space-y-4" id="exerciseList">
+      <!-- Exercise cards will be injected here -->
+    </div>
+
+    <div class="mt-6 bg-indigo-50 text-indigo-900 p-4 rounded-xl flex items-start gap-2">
+      <span>💡</span>
+      <span>
+        Tip: Remember to warm up before starting and cool down after your workout. Stay hydrated throughout!
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- Script -->
+<script>
+  function generateWorkout() {
+    const level = document.getElementById('fitnessLevel').value;
+    const type = document.getElementById('workoutType').value;
+    const duration = parseInt(document.getElementById('duration').value);
+
+    const title = `Your ${level} ${type} Workout (${duration} min)`;
+    document.getElementById('workoutTitle').innerText = title;
+
+    // Example static workouts (you can customize)
+    const workouts = {
+      Cardio: ["Swimming", "Light Jogging", "Jumping Jacks"],
+      "Strength Training": ["Push-ups", "Squats", "Lunges"],
+      Flexibility: ["Yoga", "Hamstring Stretch", "Toe Touches"],
+      Mixed: ["Burpees", "Plank", "Mountain Climbers"]
+    };
+
+    const selectedExercises = workouts[type] || [];
+    const eachTime = Math.floor(duration / selectedExercises.length);
+
+    const list = document.getElementById('exerciseList');
+    list.innerHTML = "";
+
+    selectedExercises.forEach(name => {
+      const div = document.createElement("div");
+      div.className = "bg-white rounded-lg border border-gray-100 shadow-md px-4 py-3";
+      div.innerHTML = `<strong>${name}</strong><br><span class="text-sm text-gray-600">1 set × ${eachTime} minutes</span>`;
+      list.appendChild(div);
+    });
+
+    document.getElementById('workoutResult').classList.remove("hidden");
+  }
+</script>
+
+
+
+
+
+
+
+<section id="ino" class="max-w-7xl mx-auto my-10 p-5 bg-gradient-to-br from-orange-300 via-orange-200 to-yellow-200 rounded-xl shadow-lg">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StepWise</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body class="bg-gradient-to-r from-indigo-500 to-blue-500 min-h-screen text-black">
+
+<!-- Sticky Nav -->
+<nav class="fixed top-0 left-0 w-full backdrop-blur-md bg-blue-200/70 shadow-md px-6 py-4 flex items-center justify-between z-50">
+  <div class="flex items-center gap-2 font-bold text-xl">
+    <img src="/mnt/data/63f052d1-3dc5-4d35-ac0b-57253c7981d1.png" alt="StepWise Logo" class="w-6 h-6" />
+    StepWise
+  </div>
+  <ul class="flex gap-8 text-black font-semibold items-end">
+    <li><a href="#programs" class="relative px-3 py-1 rounded-md hover:bg-blue-400 hover:text-white">Our Programs</a></li>
+    <li><a href="#tooll" class="relative px-3 py-1 rounded-md hover:bg-blue-400 hover:text-white">Tools</a></li>
+    <li><a href="#ino" class="relative px-3 py-1 rounded-md hover:bg-blue-400 hover:text-white">Innovations</a></li>
+    <li><a href="#" class="relative px-3 py-1 rounded-md hover:bg-blue-400 hover:text-white">About Us</a></li>
+  </ul>
+</nav>
+
+
+
+
+
+
+
+
+<!-- Our Programs Section -->
+<section id="programs" class="py-16 px-6 bg-gray-50">
+  <h2 class="text-3xl font-bold text-center mb-12">Our Programs</h2>
+  <div class="grid md:grid-cols-4 gap-8 max-w-6xl mx-auto">
+
+    <div class="program-card bg-white rounded-xl shadow-md overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=800&q=80"
+           alt="Strength Training" class="w-full h-48 object-cover" onerror="this.src='https://via.placeholder.com/400x300'">
+      <div class="p-6 text-center">
+        <h3 class="text-xl font-semibold mb-2">Strength Training</h3>
+        <p class="text-gray-600">Build muscle and increase strength with guided workouts.</p>
+      </div>
+    </div>
+
+    <div class="program-card bg-white rounded-xl shadow-md overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1552058544-f2b08422138a?auto=format&fit=crop&w=800&q=80"
+           alt="Yoga & Meditation" class="w-full h-48 object-cover" onerror="this.src='https://via.placeholder.com/400x300'">
+      <div class="p-6 text-center">
+        <h3 class="text-xl font-semibold mb-2">Yoga & Meditation</h3>
+        <p class="text-gray-600">Enhance flexibility and mental well-being.</p>
+      </div>
+    </div>
+
+    <div class="program-card bg-white rounded-xl shadow-md overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=800&q=80"
+           alt="Personal Coaching" class="w-full h-48 object-cover" onerror="this.src='https://via.placeholder.com/400x300'">
+      <div class="p-6 text-center">
+        <h3 class="text-xl font-semibold mb-2">Personal Coaching</h3>
+        <p class="text-gray-600">One-on-one sessions with certified trainers.</p>
+      </div>
+    </div>
+
+    <div class="program-card bg-white rounded-xl shadow-md overflow-hidden">
+      <img src="https://images.unsplash.com/photo-1543353071-873f17a7a088?auto=format&fit=crop&w=800&q=80"
+           alt="Nutrition Plans" class="w-full h-48 object-cover" onerror="this.src='https://via.placeholder.com/400x300'">
+      <div class="p-6 text-center">
+        <h3 class="text-xl font-semibold mb-2">Nutrition Plans</h3>
+        <p class="text-gray-600">Custom diet plans for a healthy lifestyle.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</body>
+</html>
+
+
+
+
+<!-- Health Calculators Section -->
+<section class="py-16 px-6 bg-white text-black">
+  <h2 class="text-3xl font-bold text-center mb-8">Health Calculators</h2>
+  <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+    
+    <!-- BMI Calculator -->
+    <div class="bg-gray-50 shadow-lg rounded-2xl p-6">
+      <h3 class="text-2xl font-semibold mb-4 text-center">BMI Calculator</h3>
+      <input id="bmiHeight" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Height (cm)">
+      <input id="bmiWeight" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Weight (kg)">
+      <button onclick="calculateBMI()" class="w-full py-2 rounded-2xl bg-blue-600 text-white hover:bg-blue-700">
+        Calculate BMI
+      </button>
+      <div id="bmiResult" class="mt-6 text-center text-lg font-semibold"></div>
+    </div>
+
+    <!-- BMR Calculator -->
+    <div class="bg-gray-50 shadow-lg rounded-2xl p-6">
+      <h3 class="text-2xl font-semibold mb-4 text-center">BMR Calculator</h3>
+      <input id="bmrAge" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Age">
+      <select id="bmrGender" class="w-full p-2 border rounded-lg mb-4">
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+      </select>
+      <input id="bmrHeight" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Height (cm)">
+      <input id="bmrWeight" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Weight (kg)">
+      <button onclick="calculateBMR()" class="w-full py-2 rounded-2xl bg-green-600 text-white hover:bg-green-700">
+        Calculate BMR
+      </button>
+      <div id="bmrResult" class="mt-6 text-center text-lg font-semibold"></div>
+    </div>
+
+    <!-- Body Fat Calculator -->
+    <div class="bg-gray-50 shadow-lg rounded-2xl p-6">
+      <h3 class="text-2xl font-semibold mb-4 text-center">Body Fat %</h3>
+      <input id="bfAge" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Age">
+      <select id="bfGender" class="w-full p-2 border rounded-lg mb-4">
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+      </select>
+      <input id="bfBmi" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Enter your BMI">
+      <button onclick="calculateBodyFat()" class="w-full py-2 rounded-2xl bg-purple-600 text-white hover:bg-purple-700">
+        Calculate Body Fat %
+      </button>
+      <div id="bfResult" class="mt-6 text-center text-lg font-semibold"></div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  function calculateBMI() {
+    const h = parseFloat(document.getElementById("bmiHeight").value);
+    const w = parseFloat(document.getElementById("bmiWeight").value);
+    if (h > 0 && w > 0) {
+      const bmi = (w / ((h / 100) ** 2)).toFixed(2);
+      let status = "";
+      if (bmi < 18.5) status = "Underweight";
+      else if (bmi < 24.9) status = "Normal weight";
+      else if (bmi < 29.9) status = "Overweight";
+      else status = "Obese";
+      document.getElementById("bmiResult").innerHTML = `Your BMI: ${bmi} (${status})`;
+    }
+  }
+
+  function calculateBMR() {
+    const age = parseFloat(document.getElementById("bmrAge").value);
+    const gender = document.getElementById("bmrGender").value;
+    const h = parseFloat(document.getElementById("bmrHeight").value);
+    const w = parseFloat(document.getElementById("bmrWeight").value);
+    if (age > 0 && h > 0 && w > 0) {
+      let bmr;
+      if (gender === "male") {
+        bmr = 88.362 + (13.397 * w) + (4.799 * h) - (5.677 * age);
+      } else {
+        bmr = 447.593 + (9.247 * w) + (3.098 * h) - (4.330 * age);
+      }
+      document.getElementById("bmrResult").innerHTML = `Your BMR: ${bmr.toFixed(2)} kcal/day`;
+    }
+  }
+
+  function calculateBodyFat() {
+    const age = parseFloat(document.getElementById("bfAge").value);
+    const gender = document.getElementById("bfGender").value;
+    const bmi = parseFloat(document.getElementById("bfBmi").value);
+    if (age > 0 && bmi > 0) {
+      let fat;
+      if (gender === "male") {
+        fat = 1.20 * bmi + 0.23 * age - 16.2;
+      } else {
+        fat = 1.20 * bmi + 0.23 * age - 5.4;
+      }
+      document.getElementById("bfResult").innerHTML = `Your Body Fat %: ${fat.toFixed(2)}%`;
+    }
+  }
+</script>
+
+
+<script>
+  const logBtn = document.getElementById('logBtn');
+  const totalWorkouts = document.getElementById('totalWorkouts');
+  const totalMinutes = document.getElementById('totalMinutes');
+  const avgCalories = document.getElementById('avgCalories');
+  const progressBar = document.getElementById('progressBar');
+  const progressText = document.getElementById('progressText');
+
+  let workoutsCount = 0;
+  let caloriesSum = 0;
+  let minutesSum = 0;
+  const weeklyGoal = 5;
+
+  logBtn.addEventListener('click', () => {
+    const caloriesInput = Number(document.getElementById('calories').value);
+    const minutesInput = Number(document.getElementById('duration').value);
+
+    if (caloriesInput <= 0 || minutesInput <= 0) {
+      alert("Please enter positive values for duration and calories.");
+      return;
+    }
+
+    workoutsCount++;
+    caloriesSum += caloriesInput;
+    minutesSum += minutesInput;
+
+    totalWorkouts.textContent = workoutsCount;
+    totalCalories.textContent = caloriesSum;
+    totalMinutes.textContent = minutesSum;
+    avgCalories.textContent = Math.round(caloriesSum / workoutsCount);
+
+    // Update progress bar (max 100%)
+    let progressPercent = Math.min((workoutsCount / weeklyGoal) * 100, 100);
+    progressBar.style.width = progressPercent + '%';
+    progressText.textContent = `${workoutsCount}/${weeklyGoal} workouts this week`;
+  });
+</script>
+
+
+
+<section class="max-w-7xl mx-auto my-10 p-5 bg-gradient-to-br from-pink-300 via-pink-200 to-yellow-200 rounded-xl shadow-lg">
+  <h2 class="text-2xl font-semibold mb-6 flex items-center gap-2">
+    <span>💡</span>
+    Student Innovation Ideas
+  </h2>
+
+  <article class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <h3 class="font-bold text-lg mb-2 flex items-center gap-2">🔥 Virtual Reality Fitness Gaming</h3>
+    <p>Immersive VR experiences that make workouts feel like exciting adventures. Students can battle dragons while doing cardio or solve puzzles through strength training.</p>
+  </article>
+
+  <article class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <h3 class="font-bold text-lg mb-2 flex items-center gap-2">🤖 AI Personal Trainer Chatbot</h3>
+    <p>Smart chatbot that provides real-time form corrections, motivation, and personalized coaching using computer vision and machine learning.</p>
+  </article>
+
+  <article class="bg-white rounded-lg shadow-md p-6">
+    <h3 class="font-bold text-lg mb-2 flex items-center gap-2">🏆 Gamified Campus Fitness Challenges</h3>
+    <p>University-wide fitness competitions with leaderboards, team challenges, and reward systems to boost student engagement in physical activities.</p>
+  </article>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer class="bg-[#100c23] text-white text-center py-6 px-4">
+  <div class="max-w-4xl mx-auto">
+    <p class="font-bold text-lg">
+      StepWise empowers students to stay fit, innovate, and connect.
+    </p>
+    <p class="text-sm mt-1">
+      With AI-driven workouts, smart nutrition tracking, and interactive tools.
+    </p>
+   
+    <p class="mt-4 max-w-2xl mx-auto text-sm">
+      we make fitness fun, personalized, and community-driven. Join us to take your health—and creativity—to the next level!.
+    </p>
+  </div>
+</footer>
+
+
+</body>
+</html>

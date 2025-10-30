@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signup/Login with Firebase</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f0f2f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      width: 350px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 5px;
+      background-color: #4CAF50;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    .toggle-link {
+      text-align: center;
+      margin-top: 10px;
+      cursor: pointer;
+      color: #007bff;
+    }
+    #message {
+      text-align: center;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div id="signupDiv">
+    <h2>Sign Up</h2>
+    <input type="text" id="name" placeholder="Name">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="signup()">Sign Up</button>
+    <div class="toggle-link" onclick="showLogin()">Already have an account? Login</div>
+  </div>
+
+  <div id="loginDiv" style="display:none;">
+    <h2>Login</h2>
+    <input type="email" id="loginEmail" placeholder="Email">
+    <input type="password" id="loginPassword" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <div class="toggle-link" onclick="showSignup()">Don't have an account? Sign Up</div>
+  </div>
+
+  <div id="message"></div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+
+<script>
+  // 🔑 Replace with your Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyBUXMvThi8ix1ZIvlpI54b-t965-V8SH44",
+    authDomain: "mylog-f1ffe.firebaseapp.com",
+    projectId: "mylog-f1ffe",
+    storageBucket: "mylog-f1ffe.firebasestorage.app",
+    messagingSenderId: "640529475971",
+    appId: "1:640529475971:web:c2e4a910b2af5236a82eb6"
+  };
+
+  // Initialize Firebase
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+
+  const messageDiv = document.getElementById('message');
+
+  // Show/Hide Forms
+  function showLogin() {
+    document.getElementById('signupDiv').style.display = 'none';
+    document.getElementById('loginDiv').style.display = 'block';
+    messageDiv.innerText = '';
+  }
+
+  function showSignup() {
+    document.getElementById('loginDiv').style.display = 'none';
+    document.getElementById('signupDiv').style.display = 'block';
+    messageDiv.innerText = '';
+  }
+
+  // Signup function
+  function signup() {
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    if(!name || !email || !password){
+      messageDiv.style.color = 'red';
+      messageDiv.innerText = 'Please fill all fields!';
+      return;
+    }
+
+    auth.createUserWithEmailAndPassword(email, password)
+      .then((userCredential) => {
+        const user = userCredential.user;
+
+        // Update display name
+        user.updateProfile({ displayName: name });
+
+        // Send verification email
+        user.sendEmailVerification()
+          .then(() => {
+            messageDiv.style.color = 'green';
+            messageDiv.innerText = 'Signup successful! Verification email sent.';
+            // Clear inputs
+            document.getElementById('name').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+          })
+          .catch(err => {
+            messageDiv.style.color = 'red';
+            messageDiv.innerText = err.message;
+          });
+
+      })
+      .catch((error) => {
+        messageDiv.style.color = 'red';
+        messageDiv.innerText = error.message;
+      });
+  }
+
+  // Login function with redirect
+  function login() {
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+
+    if(!email || !password){
+      messageDiv.style.color = 'red';
+      messageDiv.innerText = 'Please fill all fields!';
+      return;
+    }
+
+    auth.signInWithEmailAndPassword(email, password)
+      .then((userCredential) => {
+        const user = userCredential.user;
+        if(!user.emailVerified){
+          messageDiv.style.color = 'red';
+          messageDiv.innerText = 'Please verify your email first!';
+          return;
+        }
+
+        // Successful login
+        messageDiv.style.color = 'green';
+        messageDiv.innerText = Welcome back, ${user.displayName || 'User'}!;
+
+        // Redirect to home.html after 1 second
+        setTimeout(() => {
+            window.location.href = "index.html"; // change this to your home page
+        }, 1000);
+
+      })
+      .catch((error) => {
+        messageDiv.style.color = 'red';
+        messageDiv.innerText = error.message;
+      });
+  }
+
+  
+</script>
+
+</body>
+</html>

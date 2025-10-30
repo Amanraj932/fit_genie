@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitGeni Personal Coaching</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-green-700 to-emerald-800 min-h-screen text-white">
+  <header class="bg-gray-900 shadow sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <img src="https://via.placeholder.com/40" class="rounded-full" alt="logo">
+        <span class="font-bold text-lg text-yellow-300">FitGeni</span>
+      </a>
+      <nav class="flex gap-6">
+        <a href="#coachingForm" class="hover:text-yellow-300">Personal Coaching</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto p-6">
+    <!-- HERO -->
+    <section class="text-center py-10">
+      <h1 class="text-4xl font-extrabold text-yellow-300">Personal Coaching</h1>
+      <p class="mt-3 text-lg text-gray-300">Get in touch with our professional trainers and start your fitness journey with personalized coaching.</p>
+    </section>
+
+    <!-- FORM -->
+    <section id="coachingForm" class="bg-gray-800 rounded-xl shadow p-6">
+      <h2 class="text-2xl font-semibold mb-4">Contact a Trainer</h2>
+      <form id="coachForm" class="space-y-4">
+        <div>
+          <label class="block mb-1 font-medium">Your Name</label>
+          <input type="text" id="name" required class="w-full border rounded px-3 py-2 text-black" />
+        </div>
+        <div>
+          <label class="block mb-1 font-medium">Your Email</label>
+          <input type="email" id="email" required class="w-full border rounded px-3 py-2 text-black" />
+        </div>
+        <div>
+          <label class="block mb-1 font-medium">Type of Training</label>
+          <select id="training" required class="w-full border rounded px-3 py-2 text-black">
+            <option value="">Select Training</option>
+            <option value="strength">Strength Training</option>
+            <option value="yoga">Yoga & Meditation</option>
+            <option value="nutrition">Nutrition Guidance</option>
+            <option value="weightloss">Weight Loss Program</option>
+          </select>
+        </div>
+        <button type="submit" class="px-6 py-2 bg-yellow-400 hover:bg-yellow-500 text-black font-semibold rounded-lg shadow">Contact via WhatsApp</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="bg-gray-900 mt-10 p-6 text-center text-sm text-gray-400">
+    © 2025 FitGeni — Personal Coaching
+  </footer>
+
+  <script>
+    const coachForm = document.getElementById('coachForm');
+
+    coachForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const training = document.getElementById('training').value;
+
+      const message = `Hello, my name is ${name}. My email is ${email}. I am interested in ${training} coaching. Please guide me.`;
+
+      const whatsappUrl = `https://wa.me/911234567890?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank');
+    });
+  </script>
+</body>
+</html>

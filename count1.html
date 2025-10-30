@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini FoodAI</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #007BFF; /* blue background */
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    button {
+      padding: 10px 20px;
+      margin-top: 10px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    #result {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 18px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🍔 Mini FoodAI - Calorie Counter</h1>
+    <input type="file" id="fileInput" accept="image/*">
+    <button onclick="detectFood()">Detect & Count Calories</button>
+    <p id="result">Upload an image to start...</p>
+  </div>
+
+  <script>
+    // Simple food database
+    const FOOD_DB = {
+      "Pizza": 266,
+      "Burger": 295,
+      "Apple": 52,
+      "Banana": 89,
+      "Rice": 130,
+      "Pasta": 131,
+      "Salad": 33,
+      "Sandwich": 250
+    };
+
+    // Mini food detection (random for demo)
+    function detectFood() {
+      const file = document.getElementById("fileInput").files[0];
+      if (!file) {
+        alert("Please upload a food image!");
+        return;
+      }
+
+      document.getElementById("result").innerText = "🔍 Detecting food...";
+
+      // Simulate AI detection
+      setTimeout(() => {
+        const foods = Object.keys(FOOD_DB);
+        const detected = foods[Math.floor(Math.random() * foods.length)];
+        const calories = FOOD_DB[detected];
+
+        document.getElementById("result").innerText =
+          `🍴 Food: ${detected}\n🔥 Calories: ${calories} kcal`;
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

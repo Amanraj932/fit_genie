@@ -1,0 +1,922 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitGenie - Food Nutrition Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Add Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        #cameraPreview {
+            width: 100%;
+            max-width: 500px;
+            height: 375px;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            margin: 0 auto;
+            object-fit: cover;
+        }
+        .scanner-overlay {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .scanning-line {
+            position: absolute;
+            height: 2px;
+            width: 100%;
+            background: linear-gradient(to right, transparent, #4ADE80, transparent);
+            top: 50%;
+            animation: scan 2s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: 10%; }
+            50% { top: 90%; }
+            100% { top: 10%; }
+        }
+        .nutrition-badge {
+            transition: all 0.3s ease;
+        }
+        .nutrition-badge:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3B82F6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .program-card {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+        .program-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        /* Fix for modal */
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-gradient-to-r from-indigo-500 to-blue-500 min-h-screen text-black">
+
+    <!-- Sticky Nav -->
+    <nav class="fixed top-0 left-0 w-full backdrop-blur-md bg-blue-200/70 shadow-md px-6 py-4 flex items-center justify-between z-50">
+        <div class="flex items-center gap-2 font-bold text-xl">
+            FitGenie
+        </div>
+        <ul class="flex gap-8 text-black font-semibold items-end">
+            <li><a href="#programs" class="relative px-3 py-1 rounded-md hover:bg-blue-400 hover:text-white">Our Programs</a></li>
+            <li><a href="#tooll" class="relative px-3 py-1 rounded-md hover:bg-blue-400 hover:text-white">Tools</a></li>
+            <li><a href="#ino" class="relative px-3 py-1 rounded-md hover:bg-blue-400 hover:text-white">Innovations</a></li>
+            <li><a href="#" class="relative px-3 py-1 rounded-md hover:bg-blue-400 hover:text-white">About Us</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Hero Content Section -->
+    <section class="text-center text-white py-20 px-4">
+        <h1 class="text-4xl md:text-5xl font-extrabold mb-6 drop-shadow">
+            Student Innovation in Fitness & Sports
+        </h1>
+        <p class="text-lg md:text-xl mb-4">
+            Empowering students to create innovative solutions for a healthier tomorrow
+        </p>
+    </section>
+
+    <!-- Our Programs Section -->
+    <section id="programs" class="py-16 px-6 bg-gray-50">
+  <h2 class="text-3xl font-bold text-center mb-12">Our Programs</h2>
+  <div class="grid md:grid-cols-4 gap-8 max-w-6xl mx-auto">
+    <div class="program-card bg-white rounded-xl shadow-md overflow-hidden">
+      <a href='programe/strength.html'>
+        <img src="https://images.unsplash.com/photo-1579758629938-03607ccdbaba?auto=format&fit=crop&w=800&q=80"
+             alt="Strength Training" class="w-full h-48 object-cover" onerror="this.src='https://via.placeholder.com/400x300'">
+        <div class="p-6 text-center">
+          <h3 class="text-xl font-semibold mb-2">Strength Training</h3>
+          <p class="text-gray-600">Build muscle and increase strength with guided workouts.</p>
+        </div>
+      </a>
+    </div>
+    <div class="program-card bg-white rounded-xl shadow-md overflow-hidden">
+      <a href='programe/yoga.html'>
+        <img src="https://images.unsplash.com/photo-1552058544-f2b08422138a?auto=format&fit=crop&w=800&q=80"
+             alt="Yoga & Meditation" class="w-full h-48 object-cover" onerror="this.src='https://via.placeholder.com/400x300'">
+        <div class="p-6 text-center">
+          <h3 class="text-xl font-semibold mb-2">Yoga & Meditation</h3>
+          <p class="text-gray-600">Enhance flexibility and mental well-being.</p>
+        </div>
+      </a>
+    </div>
+    <div class="program-card bg-white rounded-xl shadow-md overflow-hidden">
+      <a href='programe/coach.html'>
+        <img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=800&q=80"
+             alt="Personal Coaching" class="w-full h-48 object-cover" onerror="this.src='https://via.placeholder.com/400x300'">
+        <div class="p-6 text-center">
+          <h3 class="text-xl font-semibold mb-2">Personal Coaching</h3>
+          <p class="text-gray-600">One-on-one sessions with certified trainers.</p>
+        </div>
+      </a>
+    </div>
+    <div class="program-card bg-white rounded-xl shadow-md overflow-hidden">
+      <a href='programe/forweek.html'>
+        <img src="https://images.unsplash.com/photo-1543353071-873f17a7a088?auto=format&fit=crop&w=800&q=80"
+             alt="Nutrition Plans" class="w-full h-48 object-cover" onerror="this.src='https://via.placeholder.com/400x300'">
+        <div class="p-6 text-center">
+          <h3 class="text-xl font-semibold mb-2">Nutrition Plans</h3>
+          <p class="text-gray-600">Custom diet plans for a healthy lifestyle.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+    <!-- Food Scanner Section -->
+    <section class="mt-20 px-6">
+        <h2 class="text-2xl font-bold text-white mb-4 text-center">📷 Food Nutrition Scanner</h2>
+        <p class="text-white text-center mb-6">Point your camera at food to analyze its nutritional content</p>
+        
+        <div class="scanner-overlay mb-4">
+            <video id="cameraPreview" autoplay playsinline class="mx-auto w-full max-w-md bg-white rounded-xl shadow-lg"></video>
+            <div class="scanning-line"></div>
+        </div>
+        
+        <div class="flex flex-col sm:flex-row gap-4 justify-center max-w-md mx-auto">
+            <button id="startCamera" class="bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v8a2 2 0 01-2 2h-2a2 2 0 01-2-2V6z" />
+                </svg>
+                Start Camera
+            </button>
+            <button id="captureBtn" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 flex items-center justify-center" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                </svg>
+                Analyze Food
+            </button>
+            <button id="switchCamera" class="bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 flex items-center justify-center" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v8a2 2 0 01-2 2h-2a2 2 0 01-2-2V6z" />
+                </svg>
+                Switch Camera
+            </button>
+        </div>
+
+        <div id="scanResult" class="text-center text-lg font-semibold text-yellow-200 mt-4"></div>
+    </section>
+
+    <!-- Nutrition Totals Section -->
+    <section class="mt-10 px-6 text-white text-center">
+        <h2 class="text-2xl font-bold mb-4">🍎 Nutrition Tracker</h2>
+        <div class="bg-white text-gray-800 rounded-xl shadow-lg p-6 max-w-md mx-auto">
+            <p class="text-lg font-semibold">Total Calories: <span id="totalCaloriesIntake">0</span> kcal</p>
+            <p class="text-lg font-semibold">Total Protein: <span id="totalProtein">0</span> g</p>
+            <p class="text-lg font-semibold">Total Carbs: <span id="totalCarbs">0</span> g</p>
+            <p class="text-lg font-semibold">Total Fat: <span id="totalFat">0</span> g</p>
+        </div>
+        <button id="resetTotals" class="mt-4 bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700">
+            Reset Totals
+        </button>
+    </section>
+
+    <!-- Analysis Result Section -->
+    <section id="analysisResult" class="hidden mt-10 px-6">
+        <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-2xl font-bold mb-4 text-center text-green-700">Analysis Result</h2>
+            
+            <div id="foodIdentification" class="mb-6 p-4 bg-green-50 rounded-lg">
+                <h3 class="font-semibold text-green-800 text-xl" id="foodName">Food Name</h3>
+                <p class="text-sm text-gray-600" id="foodConfidence">Confidence: 0%</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="nutrition-badge bg-blue-50 p-4 rounded-lg text-center">
+                    <p class="text-sm text-blue-600">Calories</p>
+                    <p class="text-2xl font-bold text-blue-800" id="caloriesValue">0</p>
+                    <p class="text-xs text-blue-600">kcal</p>
+                </div>
+                <div class="nutrition-badge bg-red-50 p-4 rounded-lg text-center">
+                    <p class="text-sm text-red-600">Protein</p>
+                    <p class="text-2xl font-bold text-red-800" id="proteinValue">0</p>
+                    <p class="text-xs text-red-600">g</p>
+                </div>
+                <div class="nutrition-badge bg-yellow-50 p-4 rounded-lg text-center">
+                    <p class="text-sm text-yellow-600">Carbs</p>
+                    <p class="text-2xl font-bold text-yellow-800" id="carbsValue">0</p>
+                    <p class="text-xs text-yellow-600">g</p>
+                </div>
+                <div class="nutrition-badge bg-purple-50 p-4 rounded-lg text-center">
+                    <p class="text-sm text-purple-600">Fat</p>
+                    <p class="text-2xl font-bold text-purple-800" id="fatValue">0</p>
+                    <p class="text-xs text-purple-600">g</p>
+                </div>
+            </div>
+            
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <h3 class="font-semibold mb-2">Additional Nutrients</h3>
+                <div class="grid grid-cols-2 gap-2 text-sm">
+                    <p><span class="font-medium">Fiber:</span> <span id="fiberValue">0g</span></p>
+                    <p><span class="font-medium">Sugar:</span> <span id="sugarValue">0g</span></p>
+                    <p><span class="font-medium">Sodium:</span> <span id="sodiumValue">0mg</span></p>
+                    <p><span class="font-medium">Cholesterol:</span> <span id="cholesterolValue">0mg</span></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chatbot Widget -->
+    <div id="chatbot" class="fixed bottom-6 right-6 z-50">
+        <!-- Chat Toggle Button -->
+        <button id="chatbotToggle" class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-3 rounded-full shadow-lg hover:scale-110 transition">
+            💬
+        </button>
+        <!-- Chat Window -->
+        <div id="chatWindow" class="hidden w-80 h-96 bg-white rounded-xl shadow-xl flex flex-col overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-4 py-2 font-bold flex justify-between items-center">
+                FitBot
+                <button id="closeChat" class="text-white font-bold hover:text-gray-200">×</button>
+            </div>
+            <!-- Messages -->
+            <div id="chatMessages" class="flex-1 p-4 overflow-y-auto text-sm space-y-3 bg-gray-50">
+                <div class="bg-gray-200 p-2 rounded-lg w-fit">👋 Hi! I’m FitBot. Ask me about workouts, nutrition, hydration, or tips.</div>
+            </div>
+            <!-- Input -->
+            <div class="p-2 border-t flex bg-white items-center gap-2">
+                <input id="chatInput" type="text" placeholder="Type a message..." class="flex-1 p-2 border rounded-lg text-sm focus:outline-none" />
+                <input type="file" id="imageInput" accept="image/*" class="hidden" />
+                <button id="uploadBtn" class="px-3 py-2 bg-green-500 text-white rounded-lg text-sm hover:bg-green-600">📷</button>
+                <button id="sendBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section - Fixed to remove modal issue -->
+    <section class="bg-white rounded-3xl max-w-7xl mx-auto my-16 px-6 py-12 shadow-md">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div onclick="window.location.href='planner.html'" class="cursor-pointer bg-gradient-to-br from-pink-400 to-red-400 text-white p-6 rounded-2xl text-center shadow hover:scale-105 transition">
+                <div class="text-3xl mb-2">🎯</div>
+                <h3 class="text-xl font-bold mb-2">Smart Workout Planner</h3>
+                <p>AI-powered personalized workout routines based on your fitness level and goals</p>
+            </div>
+            <div onclick="window.location.href='tracker.html'" class="cursor-pointer bg-gradient-to-br from-teal-400 to-green-400 text-white p-6 rounded-2xl text-center shadow hover:scale-105 transition">
+                <div class="text-3xl mb-2">📊</div>
+                <h3 class="text-xl font-bold mb-2">Fitness Tracker</h3>
+                <p>Track your progress with interactive charts and achievement badges</p>
+            </div>
+
+            <div onclick="window.location.href='guide.html'" class="cursor-pointer bg-gradient-to-br from-green-400 to-yellow-400 text-white p-6 rounded-2xl text-center shadow hover:scale-105 transition">
+                <div class="text-3xl mb-2">🥗</div>
+                <h3 class="text-xl font-bold mb-2">Nutrition Guide</h3>
+                <p>Smart meal planning and calorie tracking for optimal performance</p>
+            </div>
+
+            <div onclick="window.location.href='community.html'" class="cursor-pointer bg-gradient-to-br from-pink-400 to-purple-400 text-white p-6 rounded-2xl text-center shadow hover:scale-105 transition">
+                <div class="text-3xl mb-2">🤝</div>
+                <h3 class="text-xl font-bold mb-2">Community Hub</h3>
+                <p>Connect with fellow fitness enthusiasts and share your journey</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Fitness Tools Section -->
+    <section id="tooll" class="max-w-7xl mx-auto mt-16 bg-white bg-opacity-30 backdrop-blur-md rounded-xl shadow-lg p-8">
+        <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">Interactive Fitness Tools</h2>
+        <!-- Generator Card -->
+        <div class="bg-gradient-to-r from-cyan-100 via-gray-100 to-pink-100 p-6 rounded-2xl shadow">
+            <div class="mb-4 flex items-center space-x-2 text-xl font-semibold text-gray-800">
+                <span class="text-2xl">🎯</span><span>Personalized Workout Generator</span>
+            </div>
+            <!-- Form -->
+            <form id="workoutForm" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Fitness Level</label><select id="fitnessLevel" class="w-full p-2 border border-gray-300 rounded-lg"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Workout Type</label><select id="workoutType" class="w-full p-2 border border-gray-300 rounded-lg"><option>Cardio</option><option>Strength Training</option><option>Flexibility</option><option>Mixed</option></select></div>
+                <div><label class="block text-sm font-medium text-gray-700 mb-1">Duration (minutes)</label><input id="duration" type="number" value="30" class="w-full p-2 border border-gray-300 rounded-lg" /></div>
+            </form>
+            <div class="mt-6"><button onclick="generateWorkout()" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-2 rounded-full font-semibold hover:scale-105 transition">Generate My Workout</button></div>
+        </div>
+        <!-- Result Display -->
+        <div id="workoutResult" class="hidden mt-10 bg-white rounded-2xl p-6 shadow-md">
+            <div class="flex items-center mb-4 text-lg font-semibold text-gray-800">
+                <span class="mr-2">🎯</span><span id="workoutTitle">Your Workout</span>
+            </div>
+            <div class="space-y-4" id="exerciseList"></div>
+            <div class="mt-6 bg-indigo-50 text-indigo-900 p-4 rounded-xl flex items-start gap-2">
+                <span>💡</span><span>Tip: Remember to warm up before starting and cool down after your workout. Stay hydrated throughout!</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Health Calculators Section -->
+    <section class="py-16 px-6 bg-white text-black">
+        <h2 class="text-3xl font-bold text-center mb-8">Health Calculators</h2>
+        <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            <div class="bg-gray-50 shadow-lg rounded-2xl p-6">
+                <h3 class="text-2xl font-semibold mb-4 text-center">BMI Calculator</h3>
+                <input id="bmiHeight" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Height (cm)">
+                <input id="bmiWeight" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Weight (kg)">
+                <button onclick="calculateBMI()" class="w-full py-2 rounded-2xl bg-blue-600 text-white hover:bg-blue-700">Calculate BMI</button>
+                <div id="bmiResult" class="mt-6 text-center text-lg font-semibold"></div>
+            </div>
+            <div class="bg-gray-50 shadow-lg rounded-2xl p-6">
+                <h3 class="text-2xl font-semibold mb-4 text-center">BMR Calculator</h3>
+                <input id="bmrAge" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Age">
+                <select id="bmrGender" class="w-full p-2 border rounded-lg mb-4"><option value="male">Male</option><option value="female">Female</option></select>
+                <input id="bmrHeight" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Height (cm)">
+                <input id="bmrWeight" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Weight (kg)">
+                <button onclick="calculateBMR()" class="w-full py-2 rounded-2xl bg-green-600 text-white hover:bg-green-700">Calculate BMR</button>
+                <div id="bmrResult" class="mt-6 text-center text-lg font-semibold"></div>
+            </div>
+            <div class="bg-gray-50 shadow-lg rounded-2xl p-6">
+                <h3 class="text-2xl font-semibold mb-4 text-center">Body Fat %</h3>
+                <input id="bfAge" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Age">
+                <select id="bfGender" class="w-full p-2 border rounded-lg mb-4"><option value="male">Male</option><option value="female">Female</option></select>
+                <input id="bfBmi" type="number" class="w-full p-2 border rounded-lg mb-4" placeholder="Enter your BMI">
+                <button onclick="calculateBodyFat()" class="w-full py-2 rounded-2xl bg-purple-600 text-white hover:bg-purple-700">Calculate Body Fat %</button>
+                <div id="bfResult" class="mt-6 text-center text-lg font-semibold"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Innovation Section -->
+    <section id="ino" class="max-w-7xl mx-auto my-10 p-5 bg-gradient-to-br from-orange-300 via-orange-200 to-yellow-200 rounded-xl shadow-lg">
+        <h2 class="text-2xl font-semibold mb-6 flex items-center gap-2">
+            💡 Student Innovation Ideas
+        </h2>
+        <article class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h3 class="font-bold text-lg mb-2 flex items-center gap-2">🔥 Virtual Reality Fitness Gaming</h3>
+            <p>Immersive VR experiences that make workouts feel like exciting adventures. Students can battle dragons while doing cardio or solve puzzles through strength training.</p>
+        </article>
+        <article class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h3 class="font-bold text-lg mb-2 flex items-center gap-2">🤖 AI Personal Trainer Chatbot</h3>
+            <p>Smart chatbot that provides real-time form corrections, motivation, and personalized coaching using computer vision and machine learning.</p>
+        </article>
+        <article class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="font-bold text-lg mb-2 flex items-center gap-2">🏆 Gamified Campus Fitness Challenges</h3>
+            <p>University-wide fitness competitions with leaderboards, team challenges, and reward systems to boost student engagement in physical activities.</p>
+        </article>
+    </section>
+
+    <footer class="bg-[#100c23] text-white text-center py-6 px-4">
+        <div class="max-w-4xl mx-auto">
+            <p class="font-bold text-lg">FitGenie empowers students to stay fit, innovate, and connect.</p>
+            <p class="text-sm mt-1">With AI-driven workouts, smart nutrition tracking, and interactive tools.</p>
+            <p class="mt-4 max-w-2xl mx-auto text-sm">we make fitness fun, personalized, and community-driven. Join us to take your health—and creativity—to the next level!.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Nutrition tracking variables
+        let totalCalories = 0;
+        let totalProtein = 0;
+        let totalCarbs = 0;
+        let totalFat = 0;
+        
+        // Camera variables
+        let stream = null;
+        let usingFrontCamera = false;
+        
+        // DOM Elements
+        const cameraPreview = document.getElementById('cameraPreview');
+        const startCameraBtn = document.getElementById('startCamera');
+        const captureBtn = document.getElementById('captureBtn');
+        const switchCameraBtn = document.getElementById('switchCamera');
+        const analysisResult = document.getElementById('analysisResult');
+        const resetTotalsBtn = document.getElementById('resetTotals');
+        const scanResult = document.getElementById('scanResult');
+        
+        // API Keys
+        const EDAMAM_API_KEY = 'kFH9gXyMbih0qgM3eE4KibKRexGMbJyWPS43PNVl';
+        const GEMINI_API_KEY = 'AIzaSyBudqU6TMoMepigRmai3yFuPw3rQq97w-I';
+        
+        // Start camera function
+        async function startCamera() {
+            try {
+                const constraints = {
+                    video: { 
+                        facingMode: usingFrontCamera ? "user" : "environment",
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                };
+                
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                cameraPreview.srcObject = stream;
+                
+                startCameraBtn.disabled = true;
+                captureBtn.disabled = false;
+                switchCameraBtn.disabled = false;
+                
+            } catch (error) {
+                console.error("Error accessing camera:", error);
+                alert("Unable to access camera. Please check permissions and try again.");
+            }
+        }
+        
+        // Switch camera function
+        async function switchCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            
+            usingFrontCamera = !usingFrontCamera;
+            await startCamera();
+        }
+        
+        // Capture and analyze image
+        async function captureAndAnalyze() {
+            // Create a canvas to capture the image
+            const canvas = document.createElement('canvas');
+            canvas.width = cameraPreview.videoWidth;
+            canvas.height = cameraPreview.videoHeight;
+            const context = canvas.getContext('2d');
+            context.drawImage(cameraPreview, 0, 0, canvas.width, canvas.height);
+            
+            // Show loading state
+            scanResult.innerHTML = '<div class="loading-spinner"></div><p class="text-center">Analyzing food image...</p>';
+            
+            try {
+                // Convert canvas to base64
+                const imageData = canvas.toDataURL('image/jpeg');
+                const base64Data = imageData.split(',')[1];
+                
+                // Analyze the image using Edamam API
+                await analyzeFoodWithEdamam(base64Data);
+                
+            } catch (error) {
+                console.error("Error analyzing image:", error);
+                scanResult.innerHTML = '<p class="text-red-600">Error analyzing image. Please try again.</p>';
+            }
+        }
+        
+        // Analyze food image using Edamam API
+        async function analyzeFoodWithEdamam(base64Data) {
+            try {
+                // First use Gemini to identify the food
+                const foodName = await identifyFoodWithGemini(base64Data);
+                
+                if (!foodName) {
+                    throw new Error("Could not identify food");
+                }
+                
+                // Then use Edamam to get nutrition data
+                const nutritionData = await getNutritionData(foodName);
+                
+                // Update the UI with the analysis results
+                document.getElementById('foodName').textContent = foodName;
+                document.getElementById('foodConfidence').textContent = "Confidence: High";
+                
+                // Extract nutrient values
+                const calories = Math.round(nutritionData.calories || 0);
+                const protein = Math.round((nutritionData.totalNutrients.PROCNT?.quantity || 0) * 10) / 10;
+                const carbs = Math.round((nutritionData.totalNutrients.CHOCDF?.quantity || 0) * 10) / 10;
+                const fat = Math.round((nutritionData.totalNutrients.FAT?.quantity || 0) * 10) / 10;
+                const fiber = Math.round((nutritionData.totalNutrients.FIBTG?.quantity || 0) * 10) / 10;
+                const sugar = Math.round((nutritionData.totalNutrients.SUGAR?.quantity || 0) * 10) / 10;
+                const sodium = Math.round(nutritionData.totalNutrients.NA?.quantity || 0);
+                const cholesterol = Math.round(nutritionData.totalNutrients.CHOLE?.quantity || 0);
+                
+                // Update UI
+                document.getElementById('caloriesValue').textContent = calories;
+                document.getElementById('proteinValue').textContent = protein;
+                document.getElementById('carbsValue').textContent = carbs;
+                document.getElementById('fatValue').textContent = fat;
+                document.getElementById('fiberValue').textContent = `${fiber}g`;
+                document.getElementById('sugarValue').textContent = `${sugar}g`;
+                document.getElementById('sodiumValue').textContent = `${sodium}mg`;
+                document.getElementById('cholesterolValue').textContent = `${cholesterol}mg`;
+                
+                // Update nutrition totals
+                totalCalories += calories;
+                totalProtein += parseFloat(protein);
+                totalCarbs += parseFloat(carbs);
+                totalFat += parseFloat(fat);
+                
+                document.getElementById('totalCaloriesIntake').textContent = totalCalories;
+                document.getElementById('totalProtein').textContent = `${totalProtein.toFixed(1)}g`;
+                document.getElementById('totalCarbs').textContent = `${totalCarbs.toFixed(1)}g`;
+                document.getElementById('totalFat').textContent = `${totalFat.toFixed(1)}g`;
+                
+                // Show the full analysis result
+                analysisResult.classList.remove('hidden');
+                
+                // Show success message
+                scanResult.innerHTML = `<p class="text-green-500">Analysis complete! Added ${calories} kcal to your daily total.</p>`;
+                
+            } catch (error) {
+                console.error("Error analyzing image with API:", error);
+                scanResult.innerHTML = '<p class="text-red-600">An error occurred during image analysis. Please try again.</p>';
+            }
+        }
+        
+        // Identify food using Gemini API
+        async function identifyFoodWithGemini(base64Data) {
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${GEMINI_API_KEY}`;
+                
+                const prompt = "Identify the food in this image. Return only the food name, nothing else.";
+                
+                const payload = {
+                    contents: [
+                        {
+                            role: "user",
+                            parts: [
+                                { text: prompt },
+                                {
+                                    inlineData: {
+                                        mimeType: "image/jpeg",
+                                        data: base64Data
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                };
+                
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const foodName = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                
+                return foodName || "Unknown Food";
+            } catch (error) {
+                console.error("Error identifying food with Gemini:", error);
+                return "Unknown Food";
+            }
+        }
+        
+        // Get nutrition data from Edamam API
+        async function getNutritionData(foodName) {
+            try {
+                // First, search for the food item
+                const searchUrl = `https://api.edamam.com/api/food-database/v2/parser?app_id=YOUR_APP_ID&app_key=${EDAMAM_API_KEY}&ingr=${encodeURIComponent(foodName)}&nutrition-type=cooking`;
+                
+                const response = await fetch(searchUrl);
+                const data = await response.json();
+                
+                if (!data.hints || data.hints.length === 0) {
+                    throw new Error("Food not found in database");
+                }
+                
+                // Get the first result (most relevant)
+                const foodId = data.hints[0].food.foodId;
+                
+                // Now get detailed nutrition information
+                const nutritionUrl = 'https://api.edamam.com/api/food-database/v2/nutrients?app_id=YOUR_APP_ID&app_key=' + EDAMAM_API_KEY;
+                
+                const nutritionPayload = {
+                    ingredients: [
+                        {
+                            quantity: 1,
+                            measureURI: "http://www.edamam.com/ontologies/edamam.owl#Measure_serving",
+                            foodId: foodId
+                        }
+                    ]
+                };
+                
+                const nutritionResponse = await fetch(nutritionUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(nutritionPayload)
+                });
+                
+                return await nutritionResponse.json();
+            } catch (error) {
+                console.error("Error getting nutrition data:", error);
+                
+                // Fallback: Return some default values based on food type
+                return getFallbackNutritionData(foodName);
+            }
+        }
+        
+        // Fallback nutrition data for common foods
+        function getFallbackNutritionData(foodName) {
+            const foodData = {
+                'apple': { calories: 95, protein: 0.5, carbs: 25, fat: 0.3, fiber: 4.4, sugar: 19, sodium: 2, cholesterol: 0 },
+                'banana': { calories: 105, protein: 1.3, carbs: 27, fat: 0.4, fiber: 3.1, sugar: 14, sodium: 1, cholesterol: 0 },
+                'chicken breast': { calories: 165, protein: 31, carbs: 0, fat: 3.6, fiber: 0, sugar: 0, sodium: 74, cholesterol: 85 },
+                'salad': { calories: 15, protein: 1, carbs: 3, fat: 0.2, fiber: 1, sugar: 2, sodium: 10, cholesterol: 0 },
+                'pasta': { calories: 220, protein: 8, carbs: 43, fat: 1.3, fiber: 2.5, sugar: 2, sodium: 5, cholesterol: 0 },
+                'pizza': { calories: 285, protein: 12, carbs: 36, fat: 10, fiber: 2.5, sugar: 3.8, sodium: 640, cholesterol: 18 },
+                'burger': { calories: 354, protein: 20, carbs: 29, fat: 17, fiber: 1.5, sugar: 6, sodium: 506, cholesterol: 56 },
+                'rice': { calories: 130, protein: 2.7, carbs: 28, fat: 0.3, fiber: 0.4, sugar: 0.1, sodium: 1, cholesterol: 0 }
+            };
+            
+            const lowerFoodName = foodName.toLowerCase();
+            
+            // Find the best match
+            for (const [key, value] of Object.entries(foodData)) {
+                if (lowerFoodName.includes(key)) {
+                    return {
+                        calories: value.calories,
+                        totalNutrients: {
+                            PROCNT: { quantity: value.protein },
+                            CHOCDF: { quantity: value.carbs },
+                            FAT: { quantity: value.fat },
+                            FIBTG: { quantity: value.fiber },
+                            SUGAR: { quantity: value.sugar },
+                            NA: { quantity: value.sodium },
+                            CHOLE: { quantity: value.cholesterol }
+                        }
+                    };
+                }
+            }
+            
+            // Default values if no match found
+            return {
+                calories: 200,
+                totalNutrients: {
+                    PROCNT: { quantity: 10 },
+                    CHOCDF: { quantity: 25 },
+                    FAT: { quantity: 8 },
+                    FIBTG: { quantity: 3 },
+                    SUGAR: { quantity: 5 },
+                    NA: { quantity: 100 },
+                    CHOLE: { quantity: 30 }
+                }
+            };
+        }
+        
+        // Reset nutrition totals
+        function resetTotals() {
+            totalCalories = 0;
+            totalProtein = 0;
+            totalCarbs = 0;
+            totalFat = 0;
+            
+            document.getElementById('totalCaloriesIntake').textContent = totalCalories;
+            document.getElementById('totalProtein').textContent = `${totalProtein}g`;
+            document.getElementById('totalCarbs').textContent = `${totalCarbs}g`;
+            document.getElementById('totalFat').textContent = `${totalFat}g`;
+            
+            alert("Nutrition totals have been reset!");
+        }
+        
+        // Event listeners
+        startCameraBtn.addEventListener('click', startCamera);
+        captureBtn.addEventListener('click', captureAndAnalyze);
+        switchCameraBtn.addEventListener('click', switchCamera);
+        if (resetTotalsBtn) {
+            resetTotalsBtn.addEventListener('click', resetTotals);
+        }
+
+        // Chatbot Widget
+        const chatbotToggle = document.getElementById("chatbotToggle");
+        const chatWindow = document.getElementById("chatWindow");
+        const closeChat = document.getElementById("closeChat");
+        const sendBtn = document.getElementById("sendBtn");
+        const chatInput = document.getElementById("chatInput");
+        const chatMessages = document.getElementById("chatMessages");
+        const imageInput = document.getElementById("imageInput");
+        const uploadBtn = document.getElementById("uploadBtn");
+
+        // Toggle chat window
+        if (chatbotToggle) {
+            chatbotToggle.addEventListener("click", () => {
+                chatWindow.classList.toggle("hidden");
+            });
+        }
+        
+        if (closeChat) {
+            closeChat.addEventListener("click", () => {
+                chatWindow.classList.add("hidden");
+            });
+        }
+
+        // Add message to chat
+        function addMessage(text, sender = "bot") {
+            const msg = document.createElement("div");
+            msg.className = sender === "user"
+                ? "bg-blue-100 p-2 rounded-lg ml-auto text-right w-fit"
+                : "bg-gray-200 p-2 rounded-lg w-fit";
+
+            msg.textContent = text;
+            chatMessages.appendChild(msg);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return msg;
+        }
+
+        // Handle sending messages and calling the Gemini API
+        async function sendMessage(prompt) {
+            const msg = prompt || chatInput.value.trim();
+            if (msg === "") return;
+
+            // Add user message to chat
+            addMessage(msg, "user");
+            chatInput.value = "";
+
+            // Add a loading message for the chatbot response
+            const loadingMsg = addMessage("...");
+            
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${GEMINI_API_KEY}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: msg }] }],
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const botText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                // Replace loading message with the actual response
+                if (botText) {
+                    loadingMsg.textContent = botText;
+                } else {
+                    loadingMsg.textContent = "...Sorry, I couldn't get a response. Please try again.";
+                }
+
+            } catch (error) {
+                console.error("Error calling Gemini API:", error);
+                loadingMsg.textContent = "An error occurred. Please check the console.";
+            }
+        }
+
+        if (sendBtn) {
+            sendBtn.addEventListener("click", () => sendMessage());
+        }
+        
+        if (chatInput) {
+            chatInput.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") sendMessage();
+            });
+        }
+
+        // Image upload and processing
+        if (uploadBtn) {
+            uploadBtn.addEventListener("click", () => {
+                imageInput.click();
+            });
+        }
+
+        if (imageInput) {
+            imageInput.addEventListener("change", (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const base64Data = event.target.result.split(',')[1];
+                    
+                    // Display the image in the chat
+                    const img = document.createElement("img");
+                    img.src = event.target.result;
+                    img.className = "max-w-[150px] rounded-lg border";
+                    const msg = document.createElement("div");
+                    msg.className = "ml-auto text-right";
+                    msg.appendChild(img);
+                    chatMessages.appendChild(msg);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                    // Add a loading message
+                    const loadingMsg = addMessage("Analyzing image...");
+
+                    // Send image and prompt to the model
+                    sendImageToModel(base64Data, loadingMsg);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function sendImageToModel(base64Data, loadingMsg) {
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${GEMINI_API_KEY}`;
+
+                const prompt = "Analyze the image of this food and provide a brief nutritional summary, including estimated calories and protein content. If you cannot identify it, say so. it should be in short";
+
+                const payload = {
+                    contents: [
+                        {
+                            role: "user",
+                            parts: [
+                                { text: prompt },
+                                {
+                                    inlineData: {
+                                        mimeType: "image/jpeg",
+                                        data: base64Data
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const botText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (botText) {
+                    loadingMsg.textContent = botText;
+                } else {
+                    loadingMsg.textContent = "Sorry, I couldn't analyze the image.";
+                }
+
+            } catch (error) {
+                console.error("Error analyzing image with Gemini API:", error);
+                loadingMsg.textContent = "An error occurred during image analysis.";
+            }
+        }
+
+        // Workout Generator
+        function generateWorkout() {
+            const level = document.getElementById('fitnessLevel').value;
+            const type = document.getElementById('workoutType').value;
+            const duration = parseInt(document.getElementById('duration').value);
+
+            const title = `Your ${level} ${type} Workout (${duration} min)`;
+            document.getElementById('workoutTitle').innerText = title;
+
+            const workouts = {
+                Cardio: ["Swimming", "Light Jogging", "Jumping Jacks"],
+                "Strength Training": ["Push-ups", "Squats", "Lunges"],
+                Flexibility: ["Yoga", "Hamstring Stretch", "Toe Touches"],
+                Mixed: ["Burpees", "Plank", "Mountain Climbers"]
+            };
+
+            const selectedExercises = workouts[type] || [];
+            const eachTime = Math.floor(duration / selectedExercises.length);
+
+            const list = document.getElementById('exerciseList');
+            list.innerHTML = "";
+
+            selectedExercises.forEach(name => {
+                const div = document.createElement("div");
+                div.className = "bg-white rounded-lg border border-gray-100 shadow-md px-4 py-3";
+                div.innerHTML = `<strong>${name}</strong><br><span class="text-sm text-gray-600">1 set × ${eachTime} minutes</span>`;
+                list.appendChild(div);
+            });
+
+            document.getElementById('workoutResult').classList.remove("hidden");
+        }
+
+        // Health Calculators
+        function calculateBMI() {
+            const h = parseFloat(document.getElementById("bmiHeight").value);
+            const w = parseFloat(document.getElementById("bmiWeight").value);
+            if (h > 0 && w > 0) {
+                const bmi = (w / ((h / 100) ** 2)).toFixed(2);
+                let status = "";
+                if (bmi < 18.5) status = "Underweight";
+                else if (bmi < 24.9) status = "Normal weight";
+                else if (bmi < 29.9) status = "Overweight";
+                else status = "Obese";
+                document.getElementById("bmiResult").innerHTML = `Your BMI: ${bmi} (${status})`;
+            }
+        }
+
+        function calculateBMR() {
+            const age = parseFloat(document.getElementById("bmrAge").value);
+            const gender = document.getElementById("bmrGender").value;
+            const h = parseFloat(document.getElementById("bmrHeight").value);
+            const w = parseFloat(document.getElementById("bmrWeight").value);
+            if (age > 0 && h > 0 && w > 0) {
+                let bmr;
+                if (gender === "male") {
+                    bmr = 88.362 + (13.397 * w) + (4.799 * h) - (5.677 * age);
+                } else {
+                    bmr = 447.593 + (9.247 * w) + (3.098 * h) - (4.330 * age);
+                }
+                document.getElementById("bmrResult").innerHTML = `Your BMR: ${bmr.toFixed(2)} kcal/day`;
+            }
+        }
+
+        function calculateBodyFat() {
+            const age = parseFloat(document.getElementById("bfAge").value);
+            const gender = document.getElementById("bfGender").value;
+            const bmi = parseFloat(document.getElementById("bfBmi").value);
+            if (age > 0 && bmi > 0) {
+                let fat;
+                if (gender === "male") {
+                    fat = 1.20 * bmi + 0.23 * age - 16.2;
+                } else {
+                    fat = 1.20 * bmi + 0.23 * age - 5.4;
+                }
+                document.getElementById("bfResult").innerHTML = `Your Body Fat %: ${fat.toFixed(2)}%`;
+            }
+        }
+    </script>
+</body>
+</html>

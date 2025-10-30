@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FIT GENIE - Login / Sign Up</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <style>
+        body {
+            background-image: linear-gradient(to right, var(--tw-gradient-stops));
+            --tw-gradient-from: #4f46e5;
+            --tw-gradient-to: rgba(79, 70, 229, 0);
+            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to), #2563eb;
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center text-black p-4">
+
+<div class="bg-white bg-opacity-90 backdrop-blur-sm p-8 rounded-xl shadow-2xl w-full max-w-sm">
+    <div class="flex flex-col items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">FIT GENIE</h1>
+        <p class="text-sm text-gray-600" id="formSubtitle">Student Innovation in Fitness & Sports</p>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm" class="space-y-4">
+        <div>
+            <label for="loginEmail" class="block text-sm font-medium text-gray-700">Email</label>
+            <input type="email" id="loginEmail" name="loginEmail" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required />
+        </div>
+        <div>
+            <label for="loginPassword" class="block text-sm font-medium text-gray-700">Password</label>
+            <input type="password" id="loginPassword" name="loginPassword" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required />
+        </div>
+        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-full shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300">
+            Login
+        </button>
+    </form>
+
+    <!-- Sign Up Form -->
+    <form id="signupForm" class="space-y-4 hidden">
+        <div>
+            <label for="signupEmail" class="block text-sm font-medium text-gray-700">Email</label>
+            <input type="email" id="signupEmail" name="signupEmail" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required />
+        </div>
+        <div>
+            <label for="signupPassword" class="block text-sm font-medium text-gray-700">Password</label>
+            <input type="password" id="signupPassword" name="signupPassword" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required />
+        </div>
+        <div>
+            <label for="signupConfirmPassword" class="block text-sm font-medium text-gray-700">Confirm Password</label>
+            <input type="password" id="signupConfirmPassword" name="signupConfirmPassword" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required />
+        </div>
+        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-full shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300">
+            Sign Up
+        </button>
+    </form>
+
+    <div id="message" class="mt-4 text-center text-sm font-medium"></div>
+
+    <div class="mt-4 text-center">
+        <p id="toggleText" class="text-sm text-gray-600">
+            Don't have an account? 
+            <button id="toggleBtn" class="text-blue-600 hover:text-blue-800 font-medium">Sign Up</button>
+        </p>
+    </div>
+</div>
+
+<script>
+    // 🔹 Firebase config
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "SENDER_ID",
+      appId: "APP_ID"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const messageDiv = document.getElementById('message');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const formSubtitle = document.getElementById('formSubtitle');
+    const toggleText = document.getElementById('toggleText');
+
+    // Toggle forms
+    toggleBtn.addEventListener('click', () => {
+        loginForm.classList.toggle('hidden');
+        signupForm.classList.toggle('hidden');
+        messageDiv.textContent = '';
+        if(signupForm.classList.contains('hidden')) {
+            formSubtitle.textContent = "Student Innovation in Fitness & Sports";
+            toggleText.innerHTML = `Don't have an account? <button id="toggleBtn" class="text-blue-600 hover:text-blue-800 font-medium">Sign Up</button>`;
+        } else {
+            formSubtitle.textContent = "Create your account";
+            toggleText.innerHTML = `Already have an account? <button id="toggleBtn" class="text-blue-600 hover:text-blue-800 font-medium">Login</button>`;
+        }
+        // Re-attach toggle event for new button
+        document.getElementById('toggleBtn').addEventListener('click', toggleBtn.click);
+    });
+
+    // Login
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+
+        auth.signInWithEmailAndPassword(email, password)
+            .then(() => {
+                messageDiv.textContent = "Login successful! Redirecting...";
+                messageDiv.classList.remove('text-red-600');
+                messageDiv.classList.add('text-green-600');
+                setTimeout(() => window.location.href = 'dashboard.html', 1500);
+            })
+            .catch((error) => {
+                messageDiv.textContent = error.message;
+                messageDiv.classList.remove('text-green-600');
+                messageDiv.classList.add('text-red-600');
+            });
+    });
+
+    // Sign Up
+    signupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('signupEmail').value;
+        const password = document.getElementById('signupPassword').value;
+        const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+        if(password !== confirmPassword) {
+            messageDiv.textContent = "Passwords do not match!";
+            messageDiv.classList.remove('text-green-600');
+            messageDiv.classList.add('text-red-600');
+            return;
+        }
+
+        auth.createUserWithEmailAndPassword(email, password)
+            .then(() => {
+                messageDiv.textContent = "Sign up successful! Redirecting to login...";
+                messageDiv.classList.remove('text-red-600');
+                messageDiv.classList.add('text-green-600');
+                setTimeout(() => {
+                    signupForm.classList.add('hidden');
+                    loginForm.classList.remove('hidden');
+                    messageDiv.textContent = '';
+                }, 1500);
+            })
+            .catch((error) => {
+                messageDiv.textContent = error.message;
+                messageDiv.classList.remove('text-green-600');
+                messageDiv.classList.add('text-red-600');
+            });
+    });
+</script>
+</body>
+</html>
